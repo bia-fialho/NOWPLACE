@@ -1,0 +1,532 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #fff4f1;
+    color: #4d2925;
+    min-height: 100vh;
+}
+
+header {
+    background: #ff7f6e;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7%;
+    box-shadow: 0 3px 15px rgba(255, 127, 110, 0.25);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: #7a3027;
+}
+
+.header-status {
+    background: rgba(255, 255, 255, 0.85);
+    color: #c94f40;
+    padding: 9px 15px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+main {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px 20px 60px;
+}
+
+.post-section {
+    background: white;
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: 0 8px 30px rgba(201, 79, 64, 0.10);
+    margin-bottom: 35px;
+}
+
+.camera-step {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.step {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #ffe0da;
+    color: #c77a70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.step.active {
+    background: #ff7f6e;
+    color: white;
+}
+
+.camera-area {
+    display: none;
+    text-align: center;
+}
+
+.camera-area.active {
+    display: block;
+}
+
+.camera-wrapper {
+    width: 100%;
+    max-width: 600px;
+    margin: auto;
+    position: relative;
+    overflow: hidden;
+    border-radius: 25px;
+    background: #ffe2dd;
+    border: 4px solid #ffb5aa;
+}
+
+video {
+    width: 100%;
+    display: block;
+    min-height: 330px;
+    object-fit: cover;
+}
+
+.camera-label {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #c94f40;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.camera-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+.btn-primary {
+    background: #ff7f6e;
+    color: white;
+    padding: 14px 25px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(255, 127, 110, 0.3);
+}
+
+.btn-primary:hover {
+    background: #f26d5c;
+}
+
+.btn-secondary {
+    background: white;
+    color: #d95f50;
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-weight: bold;
+    border: 2px solid #ffc0b7;
+}
+
+.btn-danger {
+    background: #e85d67;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-weight: bold;
+}
+
+.btn-danger:hover {
+    background: #d94b55;
+}
+
+.preview-area {
+    display: none;
+}
+
+.preview-area.active {
+    display: block;
+}
+
+.preview-area h3 {
+    text-align: center;
+    color: #d95f50;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.photos-preview {
+    width: 100%;
+    max-width: 500px;
+    margin: 20px auto;
+    position: relative;
+    height: 500px;
+    border-radius: 25px;
+    overflow: hidden;
+    background: #ffe1dc;
+    border: 4px solid #ffb5aa;
+}
+
+.photo-layer {
+    position: absolute;
+    width: 75%;
+    height: 75%;
+    left: 12.5%;
+    top: 12.5%;
+    border-radius: 22px;
+    overflow: hidden;
+    cursor: grab;
+    border: 5px solid white;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.20);
+    transition: 0.3s;
+    background: #ffe3de;
+}
+
+.photo-layer:active {
+    cursor: grabbing;
+}
+
+.photo-layer img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.photo-layer.environment {
+    z-index: 2;
+    transform: rotate(-2deg);
+}
+
+.photo-layer.selfie {
+    z-index: 1;
+    transform: rotate(3deg);
+}
+
+.photo-layer.dragging {
+    opacity: 0.65;
+    transform: scale(1.03);
+}
+
+.main-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #ff7f6e;
+    color: white;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    z-index: 10;
+}
+
+.drag-info {
+    text-align: center;
+    color: #8a6964;
+    font-size: 14px;
+    margin: 12px 0 20px;
+}
+
+.location-box {
+    max-width: 500px;
+    margin: 20px auto;
+    background: #fff4f1;
+    border: 2px solid #ffc5bd;
+    padding: 16px;
+    border-radius: 18px;
+}
+
+.location-box strong {
+    color: #d95f50;
+}
+
+.location-text {
+    margin-top: 5px;
+    color: #73514c;
+}
+
+.publish-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.feed-section {
+    margin-top: 40px;
+}
+
+.feed-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.feed-title h2 {
+    color: #d95f50;
+    font-size: 25px;
+}
+
+.locked {
+    background: white;
+    border: 2px dashed #ffb5aa;
+    padding: 35px 20px;
+    text-align: center;
+    border-radius: 25px;
+    color: #80625d;
+}
+
+.locked .lock {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+.locked h3 {
+    color: #d95f50;
+    margin-bottom: 8px;
+}
+
+.now-card {
+    background: white;
+    border-radius: 25px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(201, 79, 64, 0.10);
+}
+
+.now-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.user-info {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+.avatar {
+    width: 43px;
+    height: 43px;
+    background: #ff9b8c;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-weight: bold;
+}
+
+.user-name {
+    font-weight: bold;
+    color: #65403a;
+}
+
+.now-time {
+    font-size: 12px;
+    color: #9a7771;
+}
+
+.now-location {
+    background: #fff0ed;
+    color: #d95f50;
+    border-radius: 20px;
+    padding: 8px 13px;
+    font-size: 13px;
+    margin-bottom: 15px;
+    display: inline-block;
+}
+
+.now-photos {
+    position: relative;
+    width: 100%;
+    max-width: 550px;
+    height: 480px;
+    margin: auto;
+    background: #ffe3de;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.now-photo {
+    position: absolute;
+
+    width: 72%;
+    height: 72%;
+
+    left: 14%;
+    top: 14%;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    border: 5px solid white;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+
+    cursor: grab;
+
+    transition: 0.3s;
+}
+
+.now-photo img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.now-photo.environment {
+    z-index: 2;
+
+    transform: rotate(-2deg);
+}
+
+.now-photo.selfie {
+    z-index: 1;
+    transform: rotate(3deg);
+}
+
+.now-photo.dragging {
+    opacity: 0.65;
+}
+
+.card-drag-text {
+    text-align: center;
+    font-size: 12px;
+    color: #8b6c66;
+    margin-top: 10px;
+}
+
+
+.notification {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #d95f50;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    display: none;
+    z-index: 999;
+}
+
+.notification.show {
+    display: block;
+
+    animation: aparecer 0.3s ease;
+}
+
+@keyframes aparecer {
+
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 0 20px;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .header-status {
+        font-size: 11px;
+        padding: 7px 10px;
+    }
+
+    main {
+        padding: 20px 12px 50px;
+    }
+
+    .post-section {
+        padding: 18px;
+        border-radius: 20px;
+    }
+
+    video {
+        min-height: 280px;
+    }
+
+    .photos-preview,
+    .now-photos {
+        height: 380px;
+    }
+
+    .photo-layer,
+    .now-photo {
+        width: 80%;
+        height: 75%;
+        left: 10%;
+        top: 12.5%;
+    }
+
+}
+
+@media (min-width: 900px) {
+
+    .post-section {
+        padding: 35px;
+    }
+
+    .photos-preview {
+        height: 550px;
+    }
+
+}
