@@ -191,34 +191,62 @@ button:hover {
 }
 
 .photos-preview {
-    width: 100%;
-    max-width: 500px;
-    margin: 20px auto;
     position: relative;
-    height: 500px;
-    border-radius: 25px;
-    overflow: hidden;
-    background: #ffe1dc;
-    border: 4px solid #ffb5aa;
+    width: 680px;
+    max-width: 90%;
+    height: 430px;
+    margin: 20px auto;
 }
 
-.photo-layer {
+.photo-layer.environment {
     position: absolute;
-    width: 75%;
-    height: 75%;
-    left: 12.5%;
-    top: 12.5%;
-    border-radius: 22px;
+
+    width: 100%;
+    height: 100%;
+
+    top: 0;
+    left: 0;
+
+    z-index: 1;
+
     overflow: hidden;
-    cursor: grab;
-    border: 5px solid white;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.20);
-    transition: 0.3s;
+
+    border-radius: 22px;
+
+    border: none;
+
+    box-shadow: none;
+
+    transform: none;
+
     background: #ffe3de;
 }
 
-.photo-layer:active {
-    cursor: grabbing;
+.photo-layer.selfie {
+    position: absolute;
+
+    width: 42%;
+    height: 52%;
+
+    right: 2%;
+    bottom: 3%;
+
+    left: auto;
+    top: auto;
+
+    z-index: 2;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+
+    border: 5px solid white;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+
+    transform: none;
+
+    background: #ffe3de;
 }
 
 .photo-layer img {
@@ -228,32 +256,35 @@ button:hover {
     display: block;
 }
 
-.photo-layer.environment {
-    z-index: 2;
-    transform: rotate(-2deg);
+.photo-layer {
+    cursor: grab;
 }
 
-.photo-layer.selfie {
-    z-index: 1;
-    transform: rotate(3deg);
+.photo-layer:active {
+    cursor: grabbing;
 }
 
 .photo-layer.dragging {
     opacity: 0.65;
-    transform: scale(1.03);
 }
 
 .main-badge {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    background: #ff7f6e;
-    color: white;
-    padding: 7px 12px;
+
+    top: 12px;
+    left: 12px;
+
+    z-index: 5;
+
+    background: white;
+    color: #d81b60;
+
+    padding: 6px 12px;
+
     border-radius: 20px;
-    font-size: 12px;
+
+    font-size: 11px;
     font-weight: bold;
-    z-index: 10;
 }
 
 .drag-info {
@@ -305,6 +336,7 @@ button:hover {
     font-size: 25px;
 }
 
+
 .locked {
     background: white;
     border: 2px dashed #ffb5aa;
@@ -341,9 +373,7 @@ button:hover {
 
 .user-info {
     display: flex;
-
     align-items: center;
-
     gap: 10px;
 }
 
@@ -381,53 +411,81 @@ button:hover {
 
 .now-photos {
     position: relative;
-    width: 100%;
-    max-width: 550px;
-    height: 480px;
-    margin: auto;
-    background: #ffe3de;
-    border-radius: 20px;
-    overflow: hidden;
+
+    width: 680px;
+    max-width: 90%;
+
+    height: 430px;
+
+    margin: 20px auto;
 }
 
-.now-photo {
+
+.now-photo.environment {
     position: absolute;
 
-    width: 72%;
-    height: 72%;
+    width: 100%;
+    height: 100%;
 
-    left: 14%;
-    top: 14%;
+    top: 0;
+    left: 0;
 
-    border-radius: 20px;
+    z-index: 1;
 
     overflow: hidden;
+
+    border-radius: 22px;
+
+    border: none;
+
+    box-shadow: none;
+
+    transform: none;
+
+    background: #ffe3de;
+}
+
+
+.now-photo.selfie {
+    position: absolute;
+
+    width: 42%;
+    height: 52%;
+
+    right: 2%;
+    bottom: 3%;
+
+    left: auto;
+    top: auto;
+
+    z-index: 2;
+
+    overflow: hidden;
+
+    border-radius: 20px;
 
     border: 5px solid white;
 
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 
-    cursor: grab;
+    transform: none;
 
-    transition: 0.3s;
+    background: #ffe3de;
 }
 
 .now-photo img {
     width: 100%;
     height: 100%;
-
     object-fit: cover;
+    display: block;
 }
 
-.now-photo.environment {
-    z-index: 2;
-
-    transform: rotate(-2deg);
+.now-photo {
+    cursor: grab;
 }
 
-.now-photo.selfie {
-    z-index: 1;
-    transform: rotate(3deg);
+.now-photo:active {
+    cursor: grabbing;
 }
 
 .now-photo.dragging {
@@ -441,17 +499,23 @@ button:hover {
     margin-top: 10px;
 }
 
-
 .notification {
     position: fixed;
+
     right: 20px;
     bottom: 20px;
+
     background: #d95f50;
     color: white;
+
     padding: 15px 20px;
+
     border-radius: 15px;
+
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+
     display: none;
+
     z-index: 999;
 }
 
@@ -473,8 +537,6 @@ button:hover {
         opacity: 1;
     }
 }
-
-
 
 @media (max-width: 600px) {
 
@@ -504,19 +566,55 @@ button:hover {
         min-height: 280px;
     }
 
-    .photos-preview,
-    .now-photos {
+
+    .photos-preview {
+        width: 100%;
+        max-width: 100%;
         height: 380px;
     }
 
-    .photo-layer,
-    .now-photo {
-        width: 80%;
-        height: 75%;
-        left: 10%;
-        top: 12.5%;
+    .photo-layer.environment {
+        width: 100%;
+        height: 100%;
+        left: 0;
+        top: 0;
     }
 
+    .photo-layer.selfie {
+        width: 45%;
+        height: 50%;
+
+        right: 2%;
+        bottom: 3%;
+
+        left: auto;
+        top: auto;
+    }
+
+
+    .now-photos {
+        width: 100%;
+        max-width: 100%;
+        height: 380px;
+    }
+
+    .now-photo.environment {
+        width: 100%;
+        height: 100%;
+        left: 0;
+        top: 0;
+    }
+
+    .now-photo.selfie {
+        width: 45%;
+        height: 50%;
+
+        right: 2%;
+        bottom: 3%;
+
+        left: auto;
+        top: auto;
+    }
 }
 
 @media (min-width: 900px) {
@@ -525,8 +623,10 @@ button:hover {
         padding: 35px;
     }
 
-    .photos-preview {
-        height: 550px;
+    .photos-preview,
+    .now-photos {
+        width: 680px;
+        height: 430px;
+        max-width: 90%;
     }
-
 }

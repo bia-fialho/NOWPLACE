@@ -12,186 +12,150 @@
 
 <body>
 
-    <header>
+<header>
 
-        <div class="logo">
-            Now<span>Place</span>
-        </div>
-
-        <div class="header-status" id="statusHeader">
-            Aqui e agora
-        </div>
-
-    </header>
-
-
-    <main>
-
-
-        <section class="post-section">
-]
-
-            <div class="camera-step">
-
-                <div class="step active" id="step1">
-                    1
-                </div>
-
-                <div class="step" id="step2">
-                    2
-                </div>
-
-                <div class="step" id="step3">
-                    ✓
-                </div>
-
-            </div>
-
-            <div class="camera-area active" id="cameraArea">
-
-                <div class="camera-wrapper">
-
-                    <video
-                        id="video"
-                        autoplay
-                        playsinline>
-                    </video>
-
-                    <div class="camera-label" id="cameraLabel">
-                        Foto do ambiente
-                    </div>
-
-                </div>
-
-
-                <div class="camera-controls">
-
-                    <button
-                        class="btn-primary"
-                        id="captureButton">
-                        Fotografar ambiente
-                    </button>
-
-                    <button
-                        class="btn-danger"
-                        id="stopCameraButton">
-                        Desligar câmera
-                    </button>
-
-                </div>
-
-            </div>
-
-            <div
-                class="preview-area"
-                id="previewArea">
-
-                <h3>
-                    Seu Now
-                </h3>
-
-
-                <div
-                    class="photos-preview"
-                    id="photosPreview">
-
-            
-                    <div
-                        class="photo-layer environment"
-                        id="environmentLayer"
-                        draggable="true">
-
-                        <span class="main-badge">
-                            PRINCIPAL
-                        </span>
-
-                        <img
-                            id="environmentPreview"
-                            alt="Foto do ambiente">
-
-                    </div>
-
-
-                    <div
-                        class="photo-layer selfie"
-                        id="selfieLayer"
-                        draggable="true">
-
-                        <img
-                            id="selfiePreview"
-                            alt="Selfie">
-
-                    </div>
-
-                </div>
-
-
-                <p class="drag-info">
-                    Arraste uma foto sobre a outra para trocar a principal.
-                </p>
-
-
-                <div class="location-box">
-
-                    <strong>
-                        LOCALIZAÇÃO
-                    </strong>
-
-                    <div
-                        class="location-text"
-                        id="locationText">
-                        Obtendo localização...
-                    </div>
-
-                </div>
-
-                <div class="publish-controls">
-
-                    <button
-                        class="btn-primary"
-                        id="publishButton">
-                        Publicar Now
-                    </button>
-
-                    <button
-                        class="btn-secondary"
-                        id="retakeButton">
-                        Tirar novamente
-                    </button>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <section class="feed-section">
-
-            <div class="feed-title">
-
-                <h2>
-                    Nows por perto
-                </h2>
-
-            </div>
-
-
-            <div id="feedContainer">
-
-            </div>
-
-        </section>
-
-    </main>
-
-    <div
-        class="notification"
-        id="notification">
+    <div class="logo">
+        Now<span>Place</span>
     </div>
 
+    <div class="header-status">
+        Aqui e agora
+    </div>
 
-    <script src="script.js"></script>
+</header>
+
+<main>
+
+    <section class="post-section">
+
+        <div class="camera-step">
+            <div class="step active" id="step1">1</div>
+            <div class="step" id="step2">2</div>
+            <div class="step" id="step3">✓</div>
+        </div>
+
+        <div class="camera-area active" id="cameraArea">
+
+            <div class="camera-wrapper">
+
+                <video
+                    id="video"
+                    autoplay
+                    playsinline>
+                </video>
+
+                <div class="camera-label" id="cameraLabel">
+                    Foto do ambiente
+                </div>
+
+            </div>
+
+            <div class="camera-controls">
+
+                <button
+                    class="btn-primary"
+                    id="captureButton">
+                    Fotografar ambiente
+                </button>
+
+                <button
+                    class="btn-danger"
+                    id="stopCameraButton">
+                    Desligar câmera
+                </button>
+
+            </div>
+
+        </div>
+
+        <div
+            class="preview-area"
+            id="previewArea">
+
+            <h3>Seu Now</h3>
+
+            <div
+                class="photos-preview"
+                id="photosPreview">
+
+                <div
+                    class="photo-layer environment"
+                    id="environmentLayer"
+                    draggable="true">
+
+                    <img
+                        id="environmentPreview"
+                        alt="Foto do ambiente">
+
+                    <span class="main-badge">
+                        PRINCIPAL
+                    </span>
+
+                </div>
+
+                <div
+                    class="photo-layer selfie"
+                    id="selfieLayer"
+                    draggable="true">
+
+                    <img
+                        id="selfiePreview"
+                        alt="Selfie">
+
+                </div>
+
+            </div>
+
+            <div class="location-box">
+
+                <strong>LOCALIZAÇÃO</strong>
+
+                <div
+                    class="location-text"
+                    id="locationText">
+                    Obtendo localização...
+                </div>
+
+            </div>
+
+            <div class="publish-controls">
+
+                <button
+                    class="btn-primary"
+                    id="publishButton">
+                    Publicar Now
+                </button>
+
+                <button
+                    class="btn-secondary"
+                    id="retakeButton">
+                    Tirar novamente
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="feed-section">
+
+        <div class="feed-title">
+            <h2>Nows por perto</h2>
+        </div>
+
+        <div id="feedContainer"></div>
+
+    </section>
+
+</main>
+
+<div
+    class="notification"
+    id="notification">
+</div>
+
+<script src="script.js"></script>
 
 </body>
 

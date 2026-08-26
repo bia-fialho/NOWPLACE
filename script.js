@@ -1,163 +1,145 @@
+const API = "https://nowplace.onrender.com";
 const video = document.getElementById("video");
-
-const cameraArea =
-    document.getElementById("cameraArea");
-
-const previewArea =
-    document.getElementById("previewArea");
-
-const captureButton =
-    document.getElementById("captureButton");
-
-const stopCameraButton =
-    document.getElementById("stopCameraButton");
-
-const publishButton =
-    document.getElementById("publishButton");
-
-const retakeButton =
-    document.getElementById("retakeButton");
-
+const captureButton = document.getElementById("captureButton");
+const stopCameraButton = document.getElementById("stopCameraButton");
+const cameraLabel = document.getElementById("cameraLabel");
+const cameraArea = document.getElementById("cameraArea");
+const previewArea = document.getElementById("previewArea");
 const environmentPreview =
     document.getElementById("environmentPreview");
-
 const selfiePreview =
     document.getElementById("selfiePreview");
-
 const environmentLayer =
     document.getElementById("environmentLayer");
-
 const selfieLayer =
     document.getElementById("selfieLayer");
-
+const publishButton =
+    document.getElementById("publishButton");
+const retakeButton =
+    document.getElementById("retakeButton");
 const locationText =
     document.getElementById("locationText");
-
 const feedContainer =
     document.getElementById("feedContainer");
 
-const notification =
-    document.getElementById("notification");
-
-const cameraLabel =
-    document.getElementById("cameraLabel");
-
-const step1 =
-    document.getElementById("step1");
-
-const step2 =
-    document.getElementById("step2");
-
-const step3 =
-    document.getElementById("step3");
-
+const step1 = document.getElementById("step1");
+const step2 = document.getElementById("step2");
+const step3 = document.getElementById("step3");
 
 let stream = null;
 
-let etapaAtual = "ambiente";
-
 let fotoAmbiente = null;
-
 let fotoSelfie = null;
 
-let localAtual = "Localização desconhecida";
+let latitude = null;
+let longitude = null;
 
-let draggedPhoto = null;
+let etapa = "ambiente";
 
-async function iniciarCamera(tipo) {
-
-    pararCamera();
+async function abrirCamera(tipo) {
 
     try {
+        pararCamera();
 
-        stream =
-            await navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
 
-                video: {
+            video: {
+                facingMode: tipo
+            },
 
-                    facingMode:
-                        tipo === "ambiente"
-                            ? { ideal: "environment" }
-                            : { ideal: "user" }
+            audio: false
 
-                },
-
-                audio: false
-
-            });
-
+        });
 
         video.srcObject = stream;
 
-
-        cameraArea.classList.add("active");
-
-        previewArea.classList.remove("active");
-
-
-        if (tipo === "ambiente") {
-
-            cameraLabel.textContent =
-                "📍 Foto do ambiente";
-
-            captureButton.textContent =
-                "📸 Fotografar ambiente";
-
-
-            step1.classList.add("active");
-
-            step2.classList.remove("active");
-
-        } else {
-
-            cameraLabel.textContent =
-                "🤳 Tire uma selfie";
-
-            captureButton.textContent =
-                "🤳 Tirar selfie";
-
-
-            step1.classList.remove("active");
-
-            step2.classList.add("active");
-
-        }
+        await video.play();
 
     } catch (erro) {
 
-        console.error(
-            "Erro ao acessar câmera:",
-            erro
+        console.error(erro);
+
+        alert(
+            "Não foi possível acessar a câmera. " +
+            "Permita o acesso à câmera no navegador."
         );
-
-
-        mostrarNotificacao(
-            "⚠️ Não foi possível acessar a câmera."
-        );
-
     }
-
 }
 
 function pararCamera() {
 
     if (stream) {
 
-        stream
-            .getTracks()
-            .forEach(track => {
-
-                track.stop();
-
-            });
+        stream.getTracks().forEach(track => {
+            track.stop();
+        });
 
         stream = null;
+    }
+}
+
+captureButton.addEventListener("click", async () => {
+
+    if (!video.videoWidth) {
+
+        alert("Aguarde a câmera carregar.");
+        return;
+    }
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const contexto = canvas.getContext("2d");
+    contexto.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    const foto = canvas.toDataURL(
+        "image/jpeg",
+        0.85
+    );
+
+
+    if (etapa === "ambiente") {
+
+        fotoAmbiente = foto;
+
+        environmentPreview.src = fotoAmbiente;
+
+        etapa = "selfie";
+
+        cameraLabel.textContent =
+            "Foto da selfie";
+
+        captureButton.textContent =
+            "Fotografar selfie";
+
+        step1.classList.remove("active");
+        step2.classList.add("active");
+
+        await abrirCamera("user");
+        return;
 
     }
 
-    video.srcObject = null;
+    if (etapa === "selfie") {
+        fotoSelfie = foto;
+        selfiePreview.src = fotoSelfie;
+        pararCamera();
+        cameraArea.classList.remove("active");
+        previewArea.classList.add("active");
+        step2.classList.remove("active");
+        step3.classList.add("active");
+        obterLocalizacao();
 
-}
+    }
+});
 
 
 stopCameraButton.addEventListener(
@@ -166,1004 +148,344 @@ stopCameraButton.addEventListener(
 
         pararCamera();
 
-        mostrarNotificacao(
-            "📷 Câmera desligada."
-        );
+        alert("Câmera desligada.");
 
     }
 );
 
-captureButton.addEventListener(
-    "click",
-    () => {
-
-        if (
-            !video.videoWidth ||
-            !video.videoHeight
-        ) {
-
-            mostrarNotificacao(
-                "Aguarde a câmera carregar."
-            );
-
-            return;
-
-        }
-
-
-        const canvas =
-            document.createElement("canvas");
-
-
-        canvas.width =
-            video.videoWidth;
-
-        canvas.height =
-            video.videoHeight;
-
-
-        const context =
-            canvas.getContext("2d");
-
-
-        context.drawImage(
-            video,
-            0,
-            0,
-            canvas.width,
-            canvas.height
-        );
-
-
-        const foto =
-            canvas.toDataURL(
-                "image/jpeg",
-                0.85
-            );
-
-
-        if (
-            etapaAtual === "ambiente"
-        ) {
-
-            fotoAmbiente = foto;
-
-            etapaAtual = "selfie";
-
-            pararCamera();
-
-            iniciarCamera("selfie");
-
-            return;
-
-        }
-
-        if (
-            etapaAtual === "selfie"
-        ) {
-
-            fotoSelfie = foto;
-
-            pararCamera();
-
-            mostrarPreview();
-
-        }
-
-    }
-);
-
-function mostrarPreview() {
-
-    cameraArea.classList.remove(
-        "active"
-    );
-
-    previewArea.classList.add(
-        "active"
-    );
-
-
-    step1.classList.remove(
-        "active"
-    );
-
-    step2.classList.remove(
-        "active"
-    );
-
-    step3.classList.add(
-        "active"
-    );
-
-
-    environmentPreview.src =
-        fotoAmbiente;
-
-    selfiePreview.src =
-        fotoSelfie;
-
-
-    buscarLocalizacao();
-
-}
-
-
-
-function buscarLocalizacao() {
+function obterLocalizacao() {
 
     locationText.textContent =
-        "📍 Obtendo sua localização...";
+        "Obtendo localização...";
 
-
-    if (
-        !navigator.geolocation
-    ) {
+    if (!navigator.geolocation) {
 
         locationText.textContent =
-            "Geolocalização não disponível.";
-
+            "Localização não disponível.";
         return;
 
     }
 
-
     navigator.geolocation.getCurrentPosition(
 
-        async function(position) {
+        posicao => {
 
-            const latitude =
-                position.coords.latitude;
+            latitude =
+                posicao.coords.latitude;
 
-            const longitude =
-                position.coords.longitude;
+            longitude =
+                posicao.coords.longitude;
 
-
-            try {
-
-        
-
-                const url =
-                    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`;
-
-
-                const resposta =
-                    await fetch(url, {
-
-                        headers: {
-
-                            "Accept":
-                                "application/json"
-
-                        }
-
-                    });
-
-
-                const dados =
-                    await resposta.json();
-
-
-                if (
-                    dados.display_name
-                ) {
-
-                    localAtual =
-                        dados.display_name;
-
-                } else {
-
-                    localAtual =
-                        `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-
-                }
-
-
-                locationText.textContent =
-                    "📍 " + localAtual;
-
-
-            } catch (erro) {
-
-                console.error(erro);
-
-
-                localAtual =
-                    `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-
-
-                locationText.textContent =
-                    "📍 " + localAtual;
-
-            }
+            locationText.textContent =
+                `Localização encontrada: ` +
+                `${latitude.toFixed(5)}, ` +
+                `${longitude.toFixed(5)}`;
 
         },
 
-        function(erro) {
+        erro => {
 
             console.error(erro);
 
-
             locationText.textContent =
-                "⚠️ Permita o acesso à localização.";
-
-        },
-
-        {
-
-            enableHighAccuracy: true,
-
-            timeout: 10000,
-
-            maximumAge: 0
-
-        }
-
-    );
-
-}
-
-function configurarDragDrop(
-    elemento
-) {
-
-    elemento.addEventListener(
-        "dragstart",
-        function(event) {
-
-            draggedPhoto = elemento;
-
-            elemento.classList.add(
-                "dragging"
-            );
-
-
-            event.dataTransfer.effectAllowed =
-                "move";
+                "Não foi possível obter a localização.";
 
         }
     );
-
-
-    elemento.addEventListener(
-        "dragend",
-        function() {
-
-            elemento.classList.remove(
-                "dragging"
-            );
-
-            draggedPhoto = null;
-
-        }
-    );
-
-
-    elemento.addEventListener(
-        "dragover",
-        function(event) {
-
-            event.preventDefault();
-
-        }
-    );
-
-
-    elemento.addEventListener(
-        "drop",
-        function(event) {
-
-            event.preventDefault();
-
-
-            if (
-                draggedPhoto &&
-                draggedPhoto !== elemento
-            ) {
-
-                trocarPrincipal(
-                    draggedPhoto,
-                    elemento
-                );
-
-            }
-
-        }
-    );
-
-}
-
-
-configurarDragDrop(
-    environmentLayer
-);
-
-
-configurarDragDrop(
-    selfieLayer
-);
-
-function trocarPrincipal(
-    fotoArrastada,
-    fotoAlvo
-) {
-
-    const zArrastada =
-        parseInt(
-            getComputedStyle(
-                fotoArrastada
-            ).zIndex
-        );
-
-
-    const zAlvo =
-        parseInt(
-            getComputedStyle(
-                fotoAlvo
-            ).zIndex
-        );
-
-
-    fotoArrastada.style.zIndex =
-        zAlvo;
-
-
-    fotoAlvo.style.zIndex =
-        zArrastada;
-
-
-    atualizarBadge();
-
-}
-
-function atualizarBadge() {
-
-    const zAmbiente =
-        parseInt(
-            getComputedStyle(
-                environmentLayer
-            ).zIndex
-        );
-
-
-    const zSelfie =
-        parseInt(
-            getComputedStyle(
-                selfieLayer
-            ).zIndex
-        );
-
-
-    environmentLayer
-        .querySelector(".main-badge")
-        ?.remove();
-
-
-    selfieLayer
-        .querySelector(".main-badge")
-        ?.remove();
-
-
-    const badge =
-        document.createElement("span");
-
-
-    badge.className =
-        "main-badge";
-
-
-    badge.textContent =
-        "PRINCIPAL";
-
-
-    if (
-        zAmbiente > zSelfie
-    ) {
-
-        environmentLayer.appendChild(
-            badge
-        );
-
-    } else {
-
-        selfieLayer.appendChild(
-            badge
-        );
-
-    }
-
 }
 
 publishButton.addEventListener(
     "click",
-    function() {
+    async () => {
 
-        if (
-            !fotoAmbiente ||
-            !fotoSelfie
-        ) {
-
-            mostrarNotificacao(
+        if (!fotoAmbiente || !fotoSelfie) {
+            alert(
                 "Você precisa tirar as duas fotos."
             );
-
             return;
 
         }
 
+        if (
+            latitude === null ||
+            longitude === null
+        ) {
 
-        const now = {
+            alert(
+                "Aguarde a localização."
+            );
+            return;
 
-            id: Date.now(),
+        }
+        const usuario =
+            prompt("Digite seu nome:");
+        if (!usuario) return;
 
-            ambiente: fotoAmbiente,
+        const legenda =
+            prompt("Digite uma legenda:") || "";
 
-            selfie: fotoSelfie,
+        publishButton.disabled = true;
 
-            local: localAtual,
+        publishButton.textContent =
+            "Publicando...";
+        try {
 
-            data:
-                new Date().toISOString(),
+            const resposta =
+                await fetch(
+                    `${API}/api/posts`,
+                    {
 
-            user: "Você"
+                        method: "POST",
 
-        };
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
 
-        localStorage.setItem(
-            "nowplace_ultimo_now",
-            Date.now().toString()
-        );
+                        body: JSON.stringify({
 
-        localStorage.setItem(
-            "nowplace_meu_now",
-            JSON.stringify(now)
-        );
+                            usuario: usuario,
+
+                            fotoAmbiente:
+                                fotoAmbiente,
+
+                            fotoSelfie:
+                                fotoSelfie,
+
+                            lat:
+                                latitude,
+
+                            lng:
+                                longitude,
+
+                            legenda:
+                                legenda
+
+                        })
+
+                    }
+                );
 
 
-        mostrarNotificacao(
-            "💙 Seu Now foi publicado!"
-        );
+            const dados =
+                await resposta.json();
 
 
-        resetarPostagem();
+            if (resposta.status === 201) {
 
-        carregarFeed();
+                alert(
+                    "Now publicado com sucesso! 🎉"
+                );
 
+                await buscarPosts(usuario);
+
+                limparTudo();
+
+                previewArea.classList.remove("active");
+
+                cameraArea.classList.add("active");
+
+                etapa = "ambiente";
+
+                cameraLabel.textContent =
+                    "Foto do ambiente";
+
+                captureButton.textContent =
+                    "Fotografar ambiente";
+
+                step1.classList.add("active");
+
+                step2.classList.remove("active");
+
+                step3.classList.remove("active");
+
+                abrirCamera("environment");
+
+
+            } else {
+
+                alert(
+                    dados.erro ||
+                    "Erro ao publicar."
+                );
+            }
+
+        } catch (erro) {
+
+            console.error(erro);
+            alert(
+                "Erro ao conectar com a API."
+            );
+
+        }
+        publishButton.disabled = false;
+
+        publishButton.textContent =
+            "Publicar Now";
     }
 );
+
 
 retakeButton.addEventListener(
     "click",
-    function() {
+    async () => {
 
-        fotoAmbiente = null;
+        limparTudo();
 
-        fotoSelfie = null;
+        cameraArea.classList.add("active");
 
-        etapaAtual = "ambiente";
+        previewArea.classList.remove("active");
 
+        etapa = "ambiente";
 
-        previewArea.classList.remove(
-            "active"
-        );
+        cameraLabel.textContent =
+            "Foto do ambiente";
 
+        captureButton.textContent =
+            "Fotografar ambiente";
 
-        iniciarCamera(
-            "ambiente"
-        );
+        step1.classList.add("active");
 
+        step2.classList.remove("active");
+
+        step3.classList.remove("active");
+
+        await abrirCamera("environment");
     }
 );
 
+function limparTudo() {
 
-function resetarPostagem() {
+    pararCamera();
 
     fotoAmbiente = null;
 
     fotoSelfie = null;
 
-    etapaAtual = "ambiente";
+    latitude = null;
 
+    longitude = null;
 
-    previewArea.classList.remove(
-        "active"
-    );
+    environmentPreview.src = "";
 
-
-    iniciarCamera(
-        "ambiente"
-    );
-
+    selfiePreview.src = "";
 }
 
+async function buscarPosts(usuario) {
 
-function fezNowNasUltimas24Horas() {
-
-    const ultimoNow =
-        localStorage.getItem(
-            "nowplace_ultimo_now"
-        );
-
-
-    if (!ultimoNow) {
-
-        return false;
-
-    }
-
-
-    const agora =
-        Date.now();
-
-
-    const tempo =
-        agora - Number(ultimoNow);
-
-
-    const vinteQuatroHoras =
-        24 * 60 * 60 * 1000;
-
-
-    return (
-        tempo <
-        vinteQuatroHoras
-    );
-
-}
-
-function carregarFeed() {
-
-    const podeVer =
-        fezNowNasUltimas24Horas();
-
-
-    feedContainer.innerHTML = "";
-
-
-    if (!podeVer) {
-
-        feedContainer.innerHTML = `
-
-            <div class="locked">
-
-                <div class="lock">
-                    🔒
-                </div>
-
-                <h3>
-                    Seu feed está bloqueado
-                </h3>
-
-                <p>
-                    Para descobrir os Nows de pessoas
-                    próximas, você precisa publicar
-                    seu próprio Now nas últimas 24 horas.
-                </p>
-
-            </div>
-
-        `;
+    if (
+        latitude === null ||
+        longitude === null
+    ) {
 
         return;
+    }
+    try {
 
+        const parametros =
+            new URLSearchParams({
+
+                usuario: usuario,
+                lat: latitude,
+                lng: longitude,
+                raioKm: 5
+            });
+
+
+        const resposta =
+            await fetch(
+                `${API}/api/posts?${parametros.toString()}`
+            );
+
+        const dados =
+            await resposta.json();
+
+
+        if (!resposta.ok) {
+
+            console.error(dados);
+
+            return;
+
+        }
+
+        mostrarPosts(dados);
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao buscar posts:",
+            erro
+        );
+    }
+}
+
+function mostrarPosts(posts) {
+    feedContainer.innerHTML = "";
+    if (
+        !posts ||
+        posts.length === 0
+    ) {
+
+        feedContainer.innerHTML =
+            "<p>Nenhum Now próximo encontrado.</p>";
+
+        return;
     }
 
 
-    const outrosNows =
-        criarNowsDemo();
+    posts.forEach(post => {
+
+        const card =
+            document.createElement("div");
+
+        card.className =
+            "now-card";
 
 
-    outrosNows.forEach(
-        now => {
+        card.innerHTML = `
 
-            criarCardNow(now);
+            <div class="now-header">
 
-        }
-    );
+                <strong>
+                    @${post.usuario}
+                </strong>
 
-}
-
-
-function criarNowsDemo() {
-
-    return [
-
-        {
-
-            id: "demo1",
-
-            user: "Ana",
-
-            local: "São José dos Campos",
-
-            data:
-                new Date(
-                    Date.now() -
-                    1000 * 60 * 8
-                ).toISOString(),
-
-            ambiente:
-                "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=900&q=80",
-
-            selfie:
-                "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80"
-
-        },
-
-
-        {
-
-            id: "demo2",
-
-            user: "Lucas",
-
-            local: "Centro",
-
-            data:
-                new Date(
-                    Date.now() -
-                    1000 * 60 * 22
-                ).toISOString(),
-
-            ambiente:
-                "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80",
-
-            selfie:
-                "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=80"
-
-        }
-
-    ];
-
-}
-
-
-function criarCardNow(now) {
-
-    const card =
-        document.createElement("article");
-
-
-    card.className =
-        "now-card";
-
-
-    card.innerHTML = `
-
-        <div class="now-header">
-
-            <div class="user-info">
-
-                <div class="avatar">
-                    ${now.user.charAt(0)}
-                </div>
-
-                <div>
-
-                    <div class="user-name">
-                        ${now.user}
-                    </div>
-
-                    <div class="now-time">
-                        ${tempoPostagem(now.data)}
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="now-location">
-            📍 ${now.local}
-        </div>
-
-
-        <!-- DUAS FOTOS UMA SOBRE A OUTRA -->
-
-        <div class="now-photos">
-
-            <div
-                class="now-photo environment"
-                draggable="true">
-
-                <span class="main-badge">
-                    PRINCIPAL
+                <span>
+                    📍
+                    ${post.endereco ||
+                    "Localização desconhecida"}
                 </span>
 
-                <img
-                    src="${now.ambiente}"
-                    alt="Foto do ambiente">
-
             </div>
 
+            <div class="now-photos">
 
-            <div
-                class="now-photo selfie"
-                draggable="true">
+                <div class="now-photo environment">
 
-                <img
-                    src="${now.selfie}"
-                    alt="Selfie">
+                    <img
+                        src="${post.fotoAmbiente}"
+                        alt="Foto do ambiente"
+                    >
 
+                </div>
+                <div class="now-photo selfie">
+
+                    <img
+                        src="${post.fotoSelfie}"
+                        alt="Selfie"
+                    >
+
+                </div>
             </div>
 
-        </div>
+            <p class="post-legenda">
+                ${post.legenda || ""}
+            </p> `;
+        feedContainer.appendChild(card);
 
-
-        <p class="card-drag-text">
-
-            ↕️ Arraste uma foto sobre a outra
-            para trocar a principal.
-
-        </p>
-
-    `;
-
-
-    feedContainer.appendChild(
-        card
-    );
-
-
-    const fotos =
-        card.querySelectorAll(
-            ".now-photo"
-        );
-
-
-    fotos.forEach(
-        foto => {
-
-            configurarDragDropCard(
-                foto,
-                card
-            );
-
-        }
-    );
-
+    });
 }
 
 
-function configurarDragDropCard(
-    elemento,
-    card
-) {
-
-    elemento.addEventListener(
-        "dragstart",
-        function() {
-
-            draggedPhoto =
-                elemento;
-
-            elemento.classList.add(
-                "dragging"
-            );
-
-        }
-    );
-
-
-    elemento.addEventListener(
-        "dragend",
-        function() {
-
-            elemento.classList.remove(
-                "dragging"
-            );
-
-            draggedPhoto = null;
-
-        }
-    );
-
-
-    elemento.addEventListener(
-        "dragover",
-        function(event) {
-
-            event.preventDefault();
-
-        }
-    );
-
-
-    elemento.addEventListener(
-        "drop",
-        function(event) {
-
-            event.preventDefault();
-
-
-            if (
-                draggedPhoto &&
-                draggedPhoto !== elemento
-            ) {
-
-                const z1 =
-                    parseInt(
-                        getComputedStyle(
-                            draggedPhoto
-                        ).zIndex
-                    );
-
-
-                const z2 =
-                    parseInt(
-                        getComputedStyle(
-                            elemento
-                        ).zIndex
-                    );
-
-
-                draggedPhoto.style.zIndex =
-                    z2;
-
-
-                elemento.style.zIndex =
-                    z1;
-
-
-                atualizarBadgeCard(
-                    card
-                );
-
-            }
-
-        }
-    );
-
-}
-
-function atualizarBadgeCard(card) {
-
-    card
-        .querySelectorAll(".main-badge")
-        .forEach(
-            badge => badge.remove()
-        );
-
-
-    const fotos =
-        card.querySelectorAll(
-            ".now-photo"
-        );
-
-
-    let principal =
-        fotos[0];
-
-
-    fotos.forEach(
-        foto => {
-
-            if (
-                parseInt(
-                    getComputedStyle(
-                        foto
-                    ).zIndex
-                ) >
-                parseInt(
-                    getComputedStyle(
-                        principal
-                    ).zIndex
-                )
-            ) {
-
-                principal = foto;
-
-            }
-
-        }
-    );
-
-
-    const badge =
-        document.createElement("span");
-
-
-    badge.className =
-        "main-badge";
-
-
-    badge.textContent =
-        "PRINCIPAL";
-
-
-    principal.appendChild(
-        badge
-    );
-
-}
-
-
-function tempoPostagem(data) {
-
-    const agora =
-        new Date();
-
-
-    const postagem =
-        new Date(data);
-
-
-    const segundos =
-        Math.floor(
-            (agora - postagem) /
-            1000
-        );
-
-
-    if (segundos < 60) {
-
-        return "agora";
-
-    }
-
-
-    const minutos =
-        Math.floor(
-            segundos / 60
-        );
-
-
-    if (minutos < 60) {
-
-        return `há ${minutos} min`;
-
-    }
-
-
-    const horas =
-        Math.floor(
-            minutos / 60
-        );
-
-
-    return `há ${horas}h`;
-
-}
-
-
-function mostrarNotificacao(
-    mensagem
-) {
-
-    notification.textContent =
-        mensagem;
-
-
-    notification.classList.add(
-        "show"
-    );
-
-
-    setTimeout(
-        function() {
-
-            notification.classList.remove(
-                "show"
-            );
-
-        },
-        3000
-    );
-
-}
-
-window.addEventListener(
-    "load",
-    function() {
-
-        iniciarCamera(
-            "ambiente"
-        );
-
-
-        carregarFeed();
-
-    }
-);
+abrirCamera("environment");
